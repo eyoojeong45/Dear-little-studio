@@ -14,7 +14,7 @@ GitHub Pages로 배포되고, Firebase Firestore와 실시간으로 동기화돼
 | `floorplan.png` | 사무실 평면도 (방을 누르면 부서 상세로 이동) |
 | `firebase-config.js` | (선택) `firebase-config.example.js`를 복사해 값을 채우면 자동 연결 |
 | `MUSE_SYNC.md` | Firestore 컬렉션 4개의 필드 규격 · 예시 코드 · 보안 규칙 |
-| `.github/workflows/pages.yml` | `main`에 푸시하면 자동 배포 |
+| `deploy/pages.yml` | GitHub Actions 배포 워크플로 (아래 “배포” 참고) |
 
 ## 화면
 
@@ -39,7 +39,22 @@ GitHub Pages로 배포되고, Firebase Firestore와 실시간으로 동기화돼
 실제 고객 이름 · 연락처 · 계약 금액 같은 개인정보는 **코드에 넣지 않고** Firestore 문서에만 넣어 주세요.
 페이지의 기본(시드) 데이터는 모두 회원사 이름이 없는 예시예요.
 
-## 배포
+## 배포 (지금 상태)
 
-`main` 브랜치에 푸시하면 GitHub Actions(`.github/workflows/pages.yml`)가 자동으로 Pages에 올려요.
-저장소 Settings → Pages 의 Source가 **GitHub Actions** 로 되어 있어야 해요.
+코드는 `main` 브랜치에 다 올라가 있어요. **GitHub Pages만 켜면 바로 열려요.**
+
+**가장 빠른 길 — 2번만 누르면 끝**
+
+1. https://github.com/eyoojeong45/Dear-little-studio/settings/pages
+2. **Source** → `Deploy from a branch` → Branch **`main`** / **`/ (root)`** → **Save**
+3. 1~2분 뒤 https://eyoojeong45.github.io/Dear-little-studio/ 가 열려요.
+
+**GitHub Actions로 배포하려면** (선택)
+
+1. 위 Settings → Pages 에서 Source를 **`GitHub Actions`** 로 바꾸고,
+2. 저장소에 `.github/workflows/pages.yml` 파일을 만들어 `deploy/pages.yml` 내용을 그대로 붙여 넣어요.
+   (GitHub 웹 → **Add file** → **Create new file** → 이름에 `.github/workflows/pages.yml` 입력 → 붙여넣기 → Commit)
+3. 그러면 `main`에 푸시할 때마다 자동으로 배포돼요.
+
+> `deploy/pages.yml`은 일부러 `.github/workflows/` 밖에 두었어요. Pages 설정이 `Deploy from a branch`인 상태에서
+> 워크플로가 돌면 배포가 실패하니까, Actions로 바꿀 때만 옮겨 주세요.
