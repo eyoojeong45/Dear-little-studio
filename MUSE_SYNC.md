@@ -6,24 +6,56 @@
 
 - 사이트: https://eyoojeong45.github.io/Dear-little-studio/
 - 저장소: https://github.com/eyoojeong45/Dear-little-studio
-- 데이터베이스: Firestore (Native 모드)
-- SDK: `firebase` v10.14.1 — `firebase-app.js`, `firebase-firestore.js`, (선택) `firebase-auth.js`
+- Firebase 프로젝트 ID: **`dear-little-studio`**
+- 데이터베이스: Cloud Firestore (Native 모드) — `(default)`
+- 문서 경로: `projects/dear-little-studio/databases/(default)/documents/{컬렉션}/{문서ID}`
+- SDK: `firebase` v10.14.1 — `firebase-app.js`, `firebase-firestore.js` (필요하면 `firebase-auth.js`)
 
 > ⚠️ 이 저장소는 **공개(public)** 예요. 실제 고객 이름·연락처·계약 금액 같은 개인정보는
 > 코드에 넣지 말고, Firestore 문서에만 넣어 주세요. (Firestore는 보안 규칙으로 접근을 좁힐 수 있어요.)
 
 ---
 
-## 1. 연결 정보는 어디에 있나
+## 0. 처음 한 번 — Firestore 준비 (5분)
 
-페이지는 아래 두 곳 중 하나에서 `firebaseConfig`를 찾아요. 우선순위는 위가 먼저예요.
+웹 앱에 Firebase 설정은 이미 들어가 있지만, **Firestore 데이터베이스는 아직 없으면
+페이지 배지가 `🟡 연결 대기 중 · 로컬 저장 중`으로 표시돼요.** 아래를 한 번만 해 주세요.
 
-| 순서 | 위치 | 설명 |
-|---|---|---|
-| 1 | `window.FIREBASE_CONFIG` | 저장소 루트의 `firebase-config.js`가 이 전역 변수를 정의해요. (`firebase-config.example.js`를 복사해서 사용) |
-| 2 | `localStorage['dear-little:firebase-config']` | 앱 안의 **⚙️ Firebase 연동** 모달에서 JSON을 붙여 넣으면 여기에 저장돼요. |
+1. https://console.firebase.google.com/project/dear-little-studio/firestore 접속
+2. **데이터베이스 만들기** → **Native 모드(프로덕션 모드 아님)** → 지역 선택(예: `asia-northeast3` 서울) → 만들기
+3. **규칙** 탭에 아래 5번의 “처음 붙이는 동안” 규칙을 붙여넣고 **게시**
+4. 페이지 새로고침 → 상단 배지가 **`🟢 Firestore 실시간 연결됨`** 으로 바뀜
+5. (선택) 페이지 오른쪽 위 **⚙️ Firebase 연동 → 샘플 데이터 올리기** 로 예시 데이터 채우기
 
-`firebaseConfig`는 원래 공개되는 값이에요(브라우저에 내려가는 값). 실제 보안은 **Firestore 보안 규칙**이 담당해요.
+> 배지는 눌러서 다시 연결할 수 있어요. Firestore가 준비되기 전에는 브라우저 `localStorage`에만 저장되고,
+> 준비된 뒤 페이지를 열면 Firestore가 기준이 돼요.
+
+---
+
+## 1. Firebase 연결 정보
+
+웹 앱 설정(`firebaseConfig`)은 **`index.html` 안에 내장**되어 있어요. 페이지를 열면 자동으로 연결을 시도해요.
+
+```js
+const firebaseConfig = {
+  apiKey: "AIzaSyDDGel65o-XU6cPiRTr4p5BPoRiqasXgBQ",
+  authDomain: "dear-little-studio.firebaseapp.com",
+  projectId: "dear-little-studio",
+  storageBucket: "dear-little-studio.firebasestorage.app",
+  messagingSenderId: "606730845906",
+  appId: "1:606730845906:web:57b0f64a8471cdb734370b",
+  measurementId: "G-HWQS1HJQ48"
+};
+```
+
+이 값들은 브라우저에 내려가는 **공개 값**이라 저장소에 있어도 돼요. 실제 보안은 **Firestore 보안 규칙**이 담당해요.
+(브라우저에서 ⚙️ Firebase 연동 모달에 다른 JSON을 붙여넣으면 그 브라우저의 `localStorage['dear-little:firebase-config']`에만 덮어써요.
+저장소의 기본 설정은 바뀌지 않아요.)
+
+**뮤즈가 연결하는 방법 (둘 중 하나):**
+
+- **브라우저/Node — Web SDK**: 위 `firebaseConfig` 그대로 `initializeApp`에 넣기 (아래 3번 예시)
+- **서버 — firebase-admin**: 프로젝트 ID `dear-little-studio` + 서비스 계정 키로 `initializeApp({ credential, projectId: 'dear-little-studio' })`
 
 ---
 
@@ -33,10 +65,12 @@
 
 ### 2-1. `studio_tasks` — 부서 업무 보드
 
+경로: `studio_tasks/{taskId}`
+
 | 필드 | 타입 | 값 | 설명 |
 |---|---|---|---|
 | `team` | string | `biz` \| `plan` \| `mkt` \| `care` \| `partner` | 부서 ID |
-| `title` | string | 예: `신규 고객 베뉴·스냅 큐레이션` | 업무 제목 (필수) |
+| `title` | string | 예: `신규 고객 베뉴·스냅 큐레이션` | 업무 제목 (**필수** — 비어 있으면 화면에 안 나와요) |
 | `ctx` | string | 예: `12/31 10:00`, `2027-01-02 · 현장동행` | 날짜/조건 등 짧은 맥락 |
 | `note` | string | 자유 텍스트 | 메모 |
 | `status` | string | `todo` \| `doing` \| `done` | 탭에서 누르면 `todo → doing → done → todo` 순환 |
@@ -45,19 +79,24 @@
 | `createdAt` | number(timestamp) | `Date.now()` 값 | 목록 정렬 기준 (없으면 0으로 취급) |
 | `updatedAt` | timestamp | `FieldValue.serverTimestamp()` | 마지막 수정 |
 
-정렬은 클라이언트에서 `pin DESC → createdAt ASC → title` 로 해요. `orderBy` 인덱스는 필요 없어요.
+- 정렬: 클라이언트에서 `pin DESC → createdAt ASC → title` 로 해요. `orderBy` 인덱스는 필요 없어요.
+- 부서 ID와 이름: `biz` 경영기획팀 · `plan` 플래닝운영팀 · `mkt` 마케팅팀 · `care` 고객관리팀 · `partner` 파트너십전략팀
 
 ### 2-2. `studio_decisions` — 대표실 “정해 주셔야 하는 것”
+
+경로: `studio_decisions/{decisionId}`
 
 | 필드 | 타입 | 값 | 설명 |
 |---|---|---|---|
 | `txt` | string | 예: `12월 런칭가 마감 계약 목표 (건수 + 총액)` | 결정 문항 |
-| `done` | boolean | `true`/`false` | 체크 여부 |
+| `done` | boolean | `true`/`false` | 체크(완료) 여부 |
 | `order` | number | `1, 2, 3 …` | 표시 순서 |
-| `createdAt` | number | timestamp | 보조 정렬 |
-| `updatedAt` | timestamp | 서버 시각 |
+| `createdAt` | number(timestamp) | timestamp | 보조 정렬 |
+| `updatedAt` | timestamp | 서버 시각 | 마지막 수정 |
 
 ### 2-3. `studio_agents` — AI 비서 3명 상태 (문서 ID 고정)
+
+경로: `studio_agents/pickle` (도토리) · `studio_agents/muse` (뮤즈) · `studio_agents/claude` (클로드)
 
 문서 ID는 `pickle` · `muse` · `claude` 세 개예요. 다른 ID는 화면에 나오지 않아요.
 
@@ -65,7 +104,7 @@
 |---|---|---|---|
 | `status` | string | `working` \| `idle` \| `done` | `working`=일하는 중, `idle`=대기 중, `done`=마무리 |
 | `currentTask` | string | 예: `12/19 행사 타임라인 점검 중` | 지금 하는 일 (비우면 표시 안 함) |
-| `updatedAt` | timestamp | 서버 시각 |
+| `updatedAt` | timestamp | 서버 시각 | 마지막 수정 |
 
 ```js
 // 예: 뮤즈가 "일하는 중"으로 바꾸기
@@ -78,6 +117,8 @@ await setDoc(doc(db, 'studio_agents', 'muse'), {
 
 ### 2-4. `studio_highlights` — 오늘의 하이라이트 카드
 
+경로: `studio_highlights/{highlightId}`
+
 | 필드 | 타입 | 값 | 설명 |
 |---|---|---|---|
 | `ico` | string | 이모지 1개 (`🎈`, `📸`, `📝` …) | 아이콘 |
@@ -86,7 +127,7 @@ await setDoc(doc(db, 'studio_agents', 'muse'), {
 | `badge` | string | `D-1`, `대기중`, `완료` … | 오른쪽 배지 문구 |
 | `cls` | string | `urgent` \| `wait` \| `ok` | 배지 색 (분홍/주황/초록) |
 | `order` | number | `1, 2, 3 …` | 표시 순서 |
-| `updatedAt` | timestamp | 서버 시각 |
+| `updatedAt` | timestamp | 서버 시각 | 마지막 수정 |
 
 ---
 
@@ -99,7 +140,17 @@ import {
   serverTimestamp, onSnapshot, query
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-const app = initializeApp(FIREBASE_CONFIG);
+const firebaseConfig = {
+  apiKey: "AIzaSyDDGel65o-XU6cPiRTr4p5BPoRiqasXgBQ",
+  authDomain: "dear-little-studio.firebaseapp.com",
+  projectId: "dear-little-studio",
+  storageBucket: "dear-little-studio.firebasestorage.app",
+  messagingSenderId: "606730845906",
+  appId: "1:606730845906:web:57b0f64a8471cdb734370b",
+  measurementId: "G-HWQS1HJQ48"
+};
+
+const app = initializeApp(firebaseConfig);
 const db  = getFirestore(app);
 
 // 1) 업무 추가
@@ -115,26 +166,33 @@ await setDoc(doc(collection(db, 'studio_tasks')), {
   updatedAt: serverTimestamp()
 });
 
-// 2) 상태 바꾸기 (todo → doing → done)
+// 2) 완료 처리 (todo → doing → done)
 await updateDoc(doc(db, 'studio_tasks', TASK_ID), {
   status: 'done',
   updatedAt: serverTimestamp()
 });
 
-// 3) 내 상태 알리기
+// 3) 메모 수정
+await updateDoc(doc(db, 'studio_tasks', TASK_ID), {
+  note: '캡션 초안 확인 후 업로드',
+  updatedAt: serverTimestamp()
+});
+
+// 4) 내 상태 알리기
 await setDoc(doc(db, 'studio_agents', 'muse'), {
   status: 'working',
   currentTask: '런칭가 마감 릴스 초안',
   updatedAt: serverTimestamp()
 }, { merge: true });
 
-// 4) 실시간 구독 (웹 앱이 하는 것과 동일)
+// 5) 실시간 구독 (웹 앱이 하는 것과 동일)
 onSnapshot(query(collection(db, 'studio_tasks')), snap => {
   console.log(snap.docs.map(d => ({ id: d.id, ...d.data() })));
 });
 ```
 
 Node/서버에서 돌린다면 `firebase-admin`으로 같은 컬렉션에 쓰면 돼요. 필드 이름과 값 규칙은 위와 같아요.
+(예: `db.collection('studio_agents').doc('muse').set({ status:'working', currentTask:'…', updatedAt: FieldValue.serverTimestamp() }, { merge:true })`)
 
 ---
 
@@ -179,12 +237,21 @@ match /studio_tasks/{id} {
 }
 ```
 
+> 규칙을 좁혀 로그인 없이 못 읽게 되면, 로그인 전 페이지는 배지가 `🟡 연결 대기 중 · 로컬 저장 중`으로
+> 바뀌고 로컬 저장으로 물러나요. (그때는 페이지에 로그인 기능을 붙이거나, 읽기만이라도 열어 둬야 해요.)
+
 ---
 
-## 6. 알아 둘 점
+## 6. 상태 배지 · 알아 둘 점
 
-- 페이지는 **로컬 미리보기 모드**와 **Firebase 실시간 모드** 두 가지로 동작해요.
+- 페이지는 **로컬 미리보기 모드**와 **Firestore 실시간 모드** 두 가지로 동작해요.
   연결 전에는 브라우저 `localStorage`에만 저장되고, 연결하면 Firestore가 기준이 돼요.
-- 연결 상태는 상단 배지로 확인할 수 있어요: `🟢 Firebase 실시간 연결됨` / `⚪ 로컬 미리보기 모드`.
-- 연결이 끊기거나 규칙에서 거부되면 배지가 `연결 오류 · permission-denied` 처럼 바뀌어요.
+- 상단 배지:
+  - `🟢 Firestore 실시간 연결됨` — 4개 컬렉션 실시간 구독 중
+  - `연결 확인 중…` — 연결 시도 중
+  - `🟡 연결 대기 중 · 로컬 저장 중` — Firestore DB가 아직 없거나 규칙에서 막힘. 배지를 누르면 다시 연결
+  - `⚪ 로컬 미리보기 모드` — “로컬로만 보기”를 누른 상태
+- 연결이 안 되거나 규칙에서 거부되면 자동으로 `localStorage`에 저장하는 쪽으로 물러나요.
 - 업무를 삭제하면 문서가 실제로 지워져요(복구 없음). 숨기고 싶으면 `status: 'done'`을 쓰세요.
+- 페이지를 연 브라우저마다 실시간 연결되므로, 뮤즈가 `studio_agents/muse`를 `working`으로 바꾸면
+  열려 있는 페이지의 AI 비서 줄에 바로 “뮤즈 · 일하는 중 · [하는 일]”이 나타나요.

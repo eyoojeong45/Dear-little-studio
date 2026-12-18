@@ -18,33 +18,33 @@
 </script>
 <style>
 :root{
-  --bg:#FAF6F0;
-  --bg-grad:radial-gradient(120% 80% at 15% -10%, #FDEEE8 0%, transparent 55%), radial-gradient(90% 70% at 90% 0%, #E9F3EC 0%, transparent 50%), #FAF6F0;
-  --card:#FFFFFF;
-  --card-soft:#FDFBF7;
-  --ink:#222824;
-  --ink-soft:#545E58;
-  --muted:#87908A;
-  --line:#EAE2D6;
-  --line-soft:#F3EDE4;
+  --bg:#FAF6EC;
+  --bg-grad:radial-gradient(110% 75% at 12% -10%, #FFFDF7 0%, transparent 55%), radial-gradient(90% 70% at 92% 0%, #E6EFE9 0%, transparent 52%), #FAF6EC;
+  --card:#FFFDF8;
+  --card-soft:#F7F2E6;
+  --ink:#1B2721;
+  --ink-soft:#44544B;
+  --muted:#7A867E;
+  --line:#E2DAC8;
+  --line-soft:#EDE7D8;
   --accent:#1E4D3B;
-  --accent-soft:#E4EFE9;
-  --purple:#8B5CF6;
-  --purple-soft:#F3EEFF;
-  --sage:#3D7A5A;
-  --sage-soft:#E6F2EB;
-  --pink:#D96B8A;
-  --pink-soft:#FCEEF2;
-  --amber:#C48329;
-  --amber-soft:#FDF3E4;
-  --blue:#466D8A;
-  --plum:#7A5A82;
+  --accent-soft:#E2EDE7;
+  --purple:#1E4D3B;
+  --purple-soft:#E2EDE7;
+  --sage:#1E4D3B;
+  --sage-soft:#E2EDE7;
+  --pink:#B85D43;
+  --pink-soft:#F7E9E4;
+  --amber:#9C722B;
+  --amber-soft:#F7EFE0;
+  --blue:#3E5E6E;
+  --plum:#5B526E;
   --t-biz:#1E4D3B;
-  --t-plan:#4E6E3A;
-  --t-mkt:#B07228;
-  --t-care:#466D8A;
-  --t-partner:#7A5A82;
-  --shadow:0 2px 8px rgba(30,45,35,.04), 0 12px 28px -20px rgba(30,45,35,.18);
+  --t-plan:#3A6347;
+  --t-mkt:#8E6928;
+  --t-care:#3E5E6E;
+  --t-partner:#5B526E;
+  --shadow:0 2px 8px rgba(30,77,59,.05), 0 12px 28px -20px rgba(30,77,59,.18);
   --radius:20px;
 }
 html[data-theme="dark"]{
@@ -102,7 +102,7 @@ a{color:inherit; text-decoration:none}
 
 /* ── Studio Hero Banner ───────────────────── */
 .hero{
-  background:linear-gradient(135deg, rgba(255,255,255,.92) 0%, rgba(250,244,238,.92) 55%, rgba(238,246,241,.92) 100%);
+  background:linear-gradient(135deg, #FFFDF8 0%, #FAF6EC 58%, #E7F0EA 100%);
   border:1px solid var(--line);
   border-radius:var(--radius);
   box-shadow:var(--shadow);
@@ -115,7 +115,7 @@ html[data-theme="dark"] .hero{
 .studio-badge{
   width:46px; height:46px; flex:none;
   border-radius:14px;
-  background:linear-gradient(135deg, #FCE7F3, #E6F2EB);
+  background:linear-gradient(135deg, #FAF6EC, #DCE9E1);
   border:1px solid var(--line);
   display:flex; align-items:center; justify-content:center;
   font-size:22px;
@@ -144,8 +144,11 @@ html[data-theme="dark"] .studio-badge{background:linear-gradient(135deg, #35212C
   background:var(--card); border:1px solid var(--line);
   border-radius:999px; padding:5px 12px;
   font-size:12px; color:var(--ink-soft); font-weight:500;
+  transition:border-color .15s, transform .1s;
 }
+.live-pill:active{transform:scale(.98)}
 .live-pill.is-fb{border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.07)}
+.live-pill.is-wait{border-color:rgba(245,158,11,.4); background:rgba(245,158,11,.08); color:var(--amber)}
 .live-pill.is-err{border-color:rgba(217,107,138,.45); background:var(--pink-soft); color:var(--pink)}
 .dot{width:7px; height:7px; border-radius:50%; display:inline-block; flex:none}
 .dot.green{background:#22C55E; box-shadow:0 0 0 3px rgba(34,197,94,.18)}
@@ -560,7 +563,7 @@ html[data-theme="dark"] .sheet-actions .go{color:#0F1A14}
     </div>
     <p class="hero-sub">이유정의 1인 AI 오피스 · 도토리(피클)·클로드·뮤즈가 함께 일하고 있어요</p>
     <div class="hero-meta">
-      <span class="live-pill" id="syncPill"><span class="dot grey" id="syncDot"></span><span id="syncText">연결 확인 중…</span></span>
+      <button class="live-pill" type="button" id="syncPill" title="눌러서 다시 연결"><span class="dot grey" id="syncDot"></span><span id="syncText">연결 확인 중…</span></button>
       <div class="hero-btns">
         <button class="pill-btn" type="button" id="openFb">⚙️ Firebase 연동</button>
         <button class="add-btn" type="button" id="openAdd">+ 새 업무</button>
@@ -629,16 +632,17 @@ html[data-theme="dark"] .sheet-actions .go{color:#0F1A14}
   <div class="scrim" data-close="1"></div>
   <form class="sheet-card" id="fbForm">
     <h2>⚙️ Firebase 연동</h2>
-    <p class="hint">Firestore 프로젝트를 연결하면 업무·결정·하이라이트가 실시간으로 동기화되고, 뮤즈가 같은 데이터를 읽고 쓸 수 있어요.</p>
+    <p class="hint">Firebase 설정은 페이지에 이미 들어 있어요 (<b>projectId: dear-little-studio</b>). 페이지를 열면 자동으로 Firestore에 연결을 시도하고, 아직 준비되지 않았으면 이 브라우저(localStorage)에만 저장해요.</p>
+    <p class="hint">Firestore 데이터베이스가 없다는 오류가 나오면 <a href="https://console.firebase.google.com/project/dear-little-studio/firestore" target="_blank" rel="noopener" style="color:var(--accent); text-decoration:underline">Firebase 콘솔 → Firestore</a>에서 <b>데이터베이스 만들기(Native 모드)</b>를 누른 뒤 아래 보안 규칙을 <b>게시</b>해 주세요.</p>
     <label class="field">
       <span class="lbl">firebaseConfig (JSON)</span>
       <textarea id="fbConfig" class="code" spellcheck="false" placeholder='{
   "apiKey": "AIza…",
   "authDomain": "dear-little-studio.firebaseapp.com",
   "projectId": "dear-little-studio",
-  "storageBucket": "dear-little-studio.appspot.com",
-  "messagingSenderId": "000000000000",
-  "appId": "1:000000000000:web:abcdef"
+  "storageBucket": "dear-little-studio.firebasestorage.app",
+  "messagingSenderId": "606730845906",
+  "appId": "1:606730845906:web:…"
 }'></textarea>
     </label>
     <div class="sheet-actions">
@@ -647,7 +651,8 @@ html[data-theme="dark"] .sheet-actions .go{color:#0F1A14}
     </div>
     <div class="fb-row">
       <button type="button" class="ghost" id="fbSeed">샘플 데이터 올리기</button>
-      <button type="button" class="ghost" id="fbDisconnect">연결 해제</button>
+      <button type="button" class="ghost" id="fbReset">기본 설정으로 되돌리기</button>
+      <button type="button" class="ghost" id="fbLocalOnly">로컬로만 보기</button>
     </div>
     <p class="fb-status" id="fbStatus"></p>
     <details class="rules">
@@ -671,12 +676,24 @@ service cloud.firestore {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- 선택: 이 파일이 있으면 자동으로 연결돼요. 없으면 404만 나고 앱은 그대로 동작해요. -->
-<script src="firebase-config.js" onerror="void 0"></script>
 <script type="module">
+/* ── Firebase Web App 설정 ─────────────────────────────
+   공개되어도 되는 웹 앱 값이에요. 실제 보안은 Firestore 보안 규칙으로 정해요.
+   (MUSE_SYNC.md 5번 참고) 다른 프로젝트로 바꾸려면 ⚙️ Firebase 연동 모달에서
+   JSON을 붙여 넣으면 이 브라우저(localStorage)에만 덮어써요. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDDGel65o-XU6cPiRTr4p5BPoRiqasXgBQ",
+  authDomain: "dear-little-studio.firebaseapp.com",
+  projectId: "dear-little-studio",
+  storageBucket: "dear-little-studio.firebasestorage.app",
+  messagingSenderId: "606730845906",
+  appId: "1:606730845906:web:57b0f64a8471cdb734370b",
+  measurementId: "G-HWQS1HJQ48"
+};
 const FB_CDN   = 'https://www.gstatic.com/firebasejs/10.14.1';
 const LS_DATA  = 'dear-little:data';
 const LS_CFG   = 'dear-little:firebase-config';
+const LS_LOCAL_ONLY = 'dear-little:local-only';
 const LS_THEME = 'dear-little:theme';
 const LS_TAB   = 'dear-little:tab';
 
@@ -795,13 +812,16 @@ const SAMPLE = {
 const state = {
   teamId:'overview',
   tasks:[], decisions:[], highlights:[], agents:[],
-  mode:'local',          // 'local' | 'firebase'
-  syncError:'',
+  mode:'local',          // 'local' | 'connecting' | 'firebase'
+  syncError:'',          // 연결 대기 중일 때 이유
+  liveSet:new Set(),     // 스냅샷이 도착한 컬렉션
   loaded:false,
   editingId:null
 };
 let fbs = null;          // { app, appMod, db, m }
 let unsubs = [];
+let connectToken = 0;
+const LIVE_COLLECTIONS = ['studio_tasks', 'studio_decisions', 'studio_highlights', 'studio_agents'];
 
 /* ── 작은 도구들 ──────────────────────────── */
 function readJSON(key){
@@ -899,27 +919,23 @@ function mergeAgents(list){
 }
 
 /* ── Firebase ─────────────────────────────── */
+function isLocalOnly(){
+  try{ return localStorage.getItem(LS_LOCAL_ONLY) === '1'; }catch(e){ return false; }
+}
 function storedConfig(){
-  const fromFile = (typeof window.FIREBASE_CONFIG === 'object' && window.FIREBASE_CONFIG) ? window.FIREBASE_CONFIG : null;
   const fromLs = readJSON(LS_CFG);
-  const cfg = fromFile || fromLs;
+  const cfg = (fromLs && typeof fromLs === 'object' && fromLs.apiKey && fromLs.projectId) ? fromLs : FIREBASE_CONFIG;
   if(!cfg || typeof cfg !== 'object') return null;
   if(!cfg.apiKey || !cfg.projectId) return null;
   return cfg;
 }
-
-async function connectFirebase(cfg){
-  const appMod = await import(FB_CDN + '/firebase-app.js');
-  const m      = await import(FB_CDN + '/firebase-firestore.js');
-  if(fbs && fbs.appMod && fbs.app){
-    try{ await fbs.appMod.deleteApp(fbs.app); }catch(e){}
-  }
-  const app = appMod.initializeApp(cfg);
-  fbs = { app, appMod, m, db: m.getFirestore(app) };
-  state.mode = 'firebase';
-  state.syncError = '';
-  attachListeners();
-  render();
+function friendlySyncError(err){
+  const raw = (err && (err.code || err.message)) ? String(err.code || err.message) : 'unknown';
+  if(/permission-denied|insufficient/i.test(raw)) return 'Firestore 규칙에서 읽기·쓰기를 허용해 주세요 (permission-denied)';
+  if(/not-found|failed-precondition/i.test(raw)) return 'Firestore 데이터베이스가 아직 없어요 (not-found)';
+  if(/unavailable|network|offline|timeout/i.test(raw)) return '네트워크 연결을 기다리는 중 (offline)';
+  if(/invalid-api-key|api-key-not-valid/i.test(raw)) return 'Firebase 설정 값을 확인해 주세요 (invalid-api-key)';
+  return raw;
 }
 
 function detachListeners(){
@@ -927,30 +943,84 @@ function detachListeners(){
   unsubs = [];
 }
 
-function onListenError(where, err){
-  state.syncError = (err && (err.code || err.message)) ? (err.code || err.message) : 'unknown';
-  console.warn('[firebase]', where, err);
-  render();
-  setFbStatus('리스너 오류 (' + where + '): ' + state.syncError + (err && err.code === 'permission-denied' ? ' — Firestore 규칙에서 읽기를 허용해 주세요.' : ''), 'err');
+function dropApp(){
+  if(fbs && fbs.appMod && fbs.app){
+    try{ fbs.appMod.deleteApp(fbs.app); }catch(e){}
+  }
+  fbs = null;
 }
 
-function attachListeners(){
+function goLocalFallback(err){
+  connectToken++;
+  detachListeners();
+  state.mode = 'local';
+  state.liveSet = new Set();
+  if(err) state.syncError = friendlySyncError(err);
+  loadLocal();
+  render();
+}
+
+async function connectFirebase(cfg){
+  const token = ++connectToken;
+  detachListeners();
+  dropApp();
+  state.mode = 'connecting';
+  state.syncError = '';
+  state.liveSet = new Set();
+  render();
+
+  let appMod, m, app;
+  try{
+    appMod = await import(FB_CDN + '/firebase-app.js');
+    m      = await import(FB_CDN + '/firebase-firestore.js');
+    app = appMod.initializeApp(cfg);
+  }catch(err){
+    if(token === connectToken) goLocalFallback(err);
+    throw err;
+  }
+  if(token !== connectToken){
+    try{ await appMod.deleteApp(app); }catch(e){}
+    return;
+  }
+  fbs = { app, appMod, m, db: m.getFirestore(app) };
+  attachListeners(token);
+}
+
+function onListenError(where, err){
+  console.warn('[firebase]', where, err);
+  goLocalFallback(err);
+  setFbStatus('연결 대기 중 · ' + state.syncError, 'err');
+}
+
+function markLive(coll, token){
+  if(token !== connectToken) return;
+  state.liveSet.add(coll);
+  if(state.liveSet.size >= LIVE_COLLECTIONS.length && state.mode !== 'firebase'){
+    state.mode = 'firebase';
+    state.syncError = '';
+    if(document.getElementById('fbSheet').classList.contains('is-open')){
+      setFbStatus('Firestore 실시간 연결됨', 'ok');
+    }
+  }
+}
+
+function attachListeners(token){
   detachListeners();
   if(!fbs) return;
   const { m, db } = fbs;
 
   unsubs.push(m.onSnapshot(m.collection(db, 'studio_tasks'),
-    snap => { state.tasks = snap.docs.map(d=>normTask(d.id, d.data())).filter(t=>t.title); state.loaded = true; render(); },
+    snap => { state.tasks = snap.docs.map(d=>normTask(d.id, d.data())).filter(t=>t.title); state.loaded = true; markLive('studio_tasks', token); render(); },
     err => onListenError('studio_tasks', err)
   ));
 
   unsubs.push(m.onSnapshot(m.collection(db, 'studio_decisions'),
-    snap => { state.decisions = snap.docs.map((d,i)=>normDecision(d.id, d.data(), i)); render(); },
+    snap => { state.decisions = snap.docs.map((d,i)=>normDecision(d.id, d.data(), i)); markLive('studio_decisions', token); render(); },
     err => onListenError('studio_decisions', err)
   ));
 
   unsubs.push(m.onSnapshot(m.collection(db, 'studio_highlights'),
-    snap => { state.highlights = snap.docs.map((d,i)=>normHighlight(d.id, d.data(), i)); render(); },
+    snap => { state.highlights = snap.docs.map((d,i)=>normHighlight(d.id, d.data(), i)); markLive('studio_highlights', token); render(); },
     err => onListenError('studio_highlights', err)
   ));
 
@@ -958,24 +1028,48 @@ function attachListeners(){
     snap => {
       const list = snap.docs.map(d=>normAgent(d.id, d.data()));
       state.agents = mergeAgents(list);
+      markLive('studio_agents', token);
       render();
     },
     err => onListenError('studio_agents', err)
   ));
 }
 
-async function disconnectFirebase(){
-  detachListeners();
-  if(fbs){
-    try{ await fbs.appMod.deleteApp(fbs.app); }catch(e){}
-    fbs = null;
+async function retryConnection(){
+  try{ localStorage.removeItem(LS_LOCAL_ONLY); }catch(e){}
+  const cfg = storedConfig();
+  if(!cfg){ setFbStatus('Firebase 설정이 없어요.', 'err'); return; }
+  setFbStatus('연결 확인 중…', '');
+  try{
+    await connectFirebase(cfg);
+  }catch(err){
+    setFbStatus('연결 대기 중 · ' + (state.syncError || friendlySyncError(err)), 'err');
   }
+}
+
+async function resetToEmbeddedConfig(){
+  try{ localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_LOCAL_ONLY); }catch(e){}
+  const ta = document.getElementById('fbConfig');
+  if(ta) ta.value = JSON.stringify(FIREBASE_CONFIG, null, 2);
+  setFbStatus('기본 설정으로 연결하는 중…', '');
+  try{
+    await connectFirebase(FIREBASE_CONFIG);
+  }catch(err){
+    setFbStatus('연결 대기 중 · ' + (state.syncError || friendlySyncError(err)), 'err');
+  }
+}
+
+function useLocalOnly(){
+  connectToken++;
+  detachListeners();
+  dropApp();
+  try{ localStorage.setItem(LS_LOCAL_ONLY, '1'); }catch(e){}
   state.mode = 'local';
   state.syncError = '';
-  try{ localStorage.removeItem(LS_CFG); }catch(e){}
+  state.liveSet = new Set();
   loadLocal();
   render();
-  setFbStatus('연결을 해제했어요. 로컬 미리보기 모드로 돌아갑니다.', '');
+  setFbStatus('로컬 미리보기 모드로 전환했어요. 이 브라우저에만 저장돼요.', '');
 }
 
 /* ── 쓰기 ─────────────────────────────────── */
@@ -988,7 +1082,8 @@ async function writeDoc(coll, id, data, merge){
     await m.setDoc(m.doc(db, coll, id), data, merge ? { merge:true } : undefined);
   }catch(e){
     console.warn(e);
-    toast('Firestore 저장 실패: ' + (e.code || e.message));
+    saveLocal();
+    toast('Firestore 저장 실패 — 이 브라우저에 저장했어요 (' + (e.code || e.message) + ')');
   }
 }
 async function patchDoc(coll, id, data){
@@ -998,7 +1093,8 @@ async function patchDoc(coll, id, data){
     await m.updateDoc(m.doc(db, coll, id), data);
   }catch(e){
     console.warn(e);
-    toast('Firestore 저장 실패: ' + (e.code || e.message));
+    saveLocal();
+    toast('Firestore 저장 실패 — 이 브라우저에 저장했어요 (' + (e.code || e.message) + ')');
   }
 }
 async function removeDoc(coll, id){
@@ -1008,7 +1104,8 @@ async function removeDoc(coll, id){
     await m.deleteDoc(m.doc(db, coll, id));
   }catch(e){
     console.warn(e);
-    toast('Firestore 삭제 실패: ' + (e.code || e.message));
+    saveLocal();
+    toast('Firestore 삭제 실패 — 이 브라우저에서만 지웠어요 (' + (e.code || e.message) + ')');
   }
 }
 
@@ -1134,18 +1231,26 @@ function renderSyncPill(){
   const pill = document.getElementById('syncPill');
   const dot  = document.getElementById('syncDot');
   const txt  = document.getElementById('syncText');
-  pill.classList.remove('is-fb','is-err');
-  if(state.syncError){
-    pill.classList.add('is-err');
-    dot.className = 'dot red';
-    txt.textContent = '연결 오류 · ' + state.syncError;
-  } else if(state.mode === 'firebase'){
+  pill.classList.remove('is-fb','is-err','is-wait');
+  if(state.mode === 'firebase'){
     pill.classList.add('is-fb');
     dot.className = 'dot green';
-    txt.textContent = '🟢 Firebase 실시간 연결됨';
+    txt.textContent = '🟢 Firestore 실시간 연결됨';
+    pill.title = 'Firestore에 실시간 연결돼 있어요';
+  } else if(state.mode === 'connecting'){
+    pill.classList.add('is-wait');
+    dot.className = 'dot amber';
+    txt.textContent = '연결 확인 중…';
+    pill.title = 'Firestore에 연결하는 중이에요';
+  } else if(state.syncError){
+    pill.classList.add('is-wait');
+    dot.className = 'dot amber';
+    txt.textContent = '🟡 연결 대기 중 · 로컬 저장 중';
+    pill.title = state.syncError + ' — 눌러서 다시 연결';
   } else {
     dot.className = 'dot grey';
     txt.textContent = '⚪ 로컬 미리보기 모드';
+    pill.title = '눌러서 Firebase에 다시 연결';
   }
 }
 
@@ -1420,7 +1525,12 @@ function setFbStatus(msg, cls){
 document.getElementById('openFb').addEventListener('click', ()=>{
   const cfg = storedConfig();
   document.getElementById('fbConfig').value = cfg ? JSON.stringify(cfg, null, 2) : '';
-  setFbStatus(isFb() ? '지금 Firebase에 연결돼 있어요.' : (state.syncError ? '오류: ' + state.syncError : '아직 연결되지 않았어요. (로컬 미리보기 모드)'), isFb() ? 'ok' : '');
+  let msg = '지금은 로컬 미리보기 모드예요. (Firebase에 연결되지 않음)';
+  let cls = '';
+  if(state.mode === 'firebase'){ msg = '지금 Firestore에 실시간 연결돼 있어요.'; cls = 'ok'; }
+  else if(state.mode === 'connecting'){ msg = 'Firestore에 연결 확인 중…'; }
+  else if(state.syncError){ msg = '연결 대기 중 · ' + state.syncError; cls = 'err'; }
+  setFbStatus(msg, cls);
   openSheet(fbSheet);
 });
 fbSheet.addEventListener('click', e=>{
@@ -1438,29 +1548,32 @@ document.getElementById('fbForm').addEventListener('submit', async e=>{
     return;
   }
   if(!cfg.apiKey || !cfg.projectId){ setFbStatus('apiKey와 projectId가 꼭 있어야 해요.', 'err'); return; }
-  setFbStatus('연결하는 중…', '');
+  try{ localStorage.removeItem(LS_LOCAL_ONLY); }catch(err){}
+  writeJSON(LS_CFG, cfg);
+  setFbStatus('연결 확인 중…', '');
   try{
     await connectFirebase(cfg);
-    writeJSON(LS_CFG, cfg);
-    setFbStatus('연결됐어요. 이제 Firestore 변경이 실시간으로 반영됩니다.', 'ok');
-    toast('Firebase 실시간 연결됨');
   }catch(err){
     console.warn(err);
-    state.mode = 'local';
-    state.syncError = err.code || err.message || '연결 실패';
-    render();
-    setFbStatus('연결 실패: ' + state.syncError + ' — Firebase 콘솔에서 Firestore 사용 설정과 승인된 도메인을 확인해 주세요.', 'err');
+    setFbStatus('연결 대기 중 · ' + (state.syncError || friendlySyncError(err)), 'err');
   }
+});
+document.getElementById('fbReset').addEventListener('click', async ()=>{
+  await resetToEmbeddedConfig();
+});
+document.getElementById('fbLocalOnly').addEventListener('click', ()=>{
+  useLocalOnly();
+});
+document.getElementById('syncPill').addEventListener('click', async ()=>{
+  if(state.mode === 'firebase' || state.mode === 'connecting') return;
+  await retryConnection();
+  if(state.mode === 'connecting') toast('Firestore에 다시 연결하는 중…');
 });
 document.getElementById('fbSeed').addEventListener('click', async ()=>{
   const ok = (!isFb()) ? false : confirm('샘플 데이터를 Firestore에 올릴까요?\n이미 내용이 있는 컬렉션은 건너뜁니다.');
-  if(!ok){ if(!isFb()) setFbStatus('먼저 Firebase에 연결해 주세요.', 'err'); return; }
+  if(!ok){ if(!isFb()) setFbStatus('Firestore에 연결된 뒤에 올릴 수 있어요. (지금은 연결 대기 중/로컬 모드)', 'err'); return; }
   setFbStatus('올리는 중…', '');
   await seedFirestore(false);
-});
-document.getElementById('fbDisconnect').addEventListener('click', async ()=>{
-  if(!confirm('Firebase 연결을 해제하고 로컬 미리보기 모드로 돌아갈까요?\n(저장된 설정만 지우고, Firestore 데이터는 그대로 남아요)')) return;
-  await disconnectFirebase();
 });
 
 /* 테마 */
@@ -1494,18 +1607,23 @@ syncThemeBtn();
   if(valid.indexOf(state.teamId) === -1) state.teamId = 'overview';
 
   loadLocal();
+  const cfg = storedConfig();
+  const autoConnect = !!(cfg && !isLocalOnly());
+  if(autoConnect) state.mode = 'connecting';
   render();
 
-  const cfg = storedConfig();
-  if(cfg){
+  if(autoConnect){
     connectFirebase(cfg).catch(err=>{
       console.warn(err);
-      state.mode = 'local';
-      state.syncError = err.code || err.message || '연결 실패';
-      render();
+      // goLocalFallback은 connectFirebase 안에서 이미 처리돼요.
+      if(state.mode !== 'local') goLocalFallback(err);
     });
   }
 })();
+
+window.addEventListener('online', ()=>{
+  if(state.mode === 'local' && state.syncError && !isLocalOnly() && storedConfig()) retryConnection();
+});
 
 window.addEventListener('keydown', e=>{
   if(e.key === 'Escape'){ closeSheet(sheetEl); closeSheet(fbSheet); }
