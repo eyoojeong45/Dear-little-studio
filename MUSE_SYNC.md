@@ -16,6 +16,31 @@
 
 ---
 
+## AI 3인 부서 분담 (2026-12-19 확정)
+
+| AI | 맡은 부서 | 담당 업무 |
+|---|---|---|
+| **도토리 (피클 / `pickle`)** | **비서 · 경영기획팀(`biz`) · 고객관리팀(`care`)** | 메일 확인, 업무 외 개인 일정 관리, 노션 확인 후 구글 시트의 고객관리, 경영기획 |
+| **뮤즈 (Muse / `muse`)** | **마케팅팀(`mkt`) · 파트너십전략팀(`partner`)** | 인스타그램 알고리즘 확인·계정 관리·마케팅, 추천 업체 리스트업 등 |
+| **클로드 (Claude / `claude`)** | **플래닝운영팀(`plan`)** | 구글 시트 작성 및 정리, 디어리틀 계약서 작성 등 문서 담당 |
+
+- 팀별 담당 AI: `biz`·`care` → **도토리**, `mkt`·`partner` → **뮤즈**, `plan` → **클로드**.
+- `대표`는 대표님이 결정하거나 직접 전화해야 하는 일에만 써요.
+- 디어리틀 계약서 작성·개정 등 문서 작업은 부서와 상관없이 **클로드**가 맡아요.
+- AI 이름은 `studio_tasks.assignee`에 한글로 `도토리`·`뮤즈`·`클로드`·`대표` 중 하나로 써요. `studio_agents` 문서 ID는 `pickle`·`muse`·`claude`예요.
+
+### 📌 상시 규칙 — 대표 결정이 필요한 일
+
+> **모든 결정이 필요한 일은 도토리(피클)가 취합해 대표님께 보기 좋게 정리해서 알려 드린다.**
+
+- 뮤즈·클로드가 일하다가 대표 결정(결재·승인·선택·업체 확정 등)이 필요한 일을 만나면 **임의로 정하지 말고 보드에 남겨요.**
+  - `studio_decisions`에 결정 문항을 `done: false`, `order`를 붙여 등록하거나,
+  - 해당 업무의 `note`에 `대표 결정 필요: …`라고 적고, `studio_tasks`의 `assignee`를 `대표`로 바꿔 두거나,
+  - `studio_agents`의 `currentTask`에 `대표 결정 필요 — …`를 남겨요.
+- **도토리(피클)가 그 목록을 취합해 대표님께 보기 좋게 정리해 드리므로**, 뮤즈·클로드는 결정이 필요한 부분만 명확히 표시해 두면 돼요.
+
+---
+
 ## 0. 처음 한 번 — Firestore 준비 (5분)
 
 웹 앱에 Firebase 설정은 이미 들어가 있지만, **Firestore 데이터베이스는 아직 없으면
@@ -75,16 +100,19 @@ const firebaseConfig = {
 | `note` | string | 자유 텍스트 | 메모 |
 | `status` | string | `todo` \| `doing` \| `done` | 탭에서 누르면 `todo → doing → done → todo` 순환 |
 | `pin` | boolean | `true`/`false` | `true`면 “이번 주” 배지 + 목록 상단 |
-| `assignee` | string | `도토리` \| `뮤즈` \| `클로드` \| `대표` \| `''` | 담당 (선택) |
+| `assignee` | string | `도토리` \| `뮤즈` \| `클로드` \| `대표` \| `''` | 담당 (선택). 팀별 담당 AI — `biz`·`care`: `도토리` / `mkt`·`partner`: `뮤즈` / `plan`: `클로드` / 대표 결정·전화: `대표`. 계약서 등 문서 작업은 `클로드` |
 | `createdAt` | number(timestamp) | `Date.now()` 값 | 목록 정렬 기준 (없으면 0으로 취급) |
 | `updatedAt` | timestamp | `FieldValue.serverTimestamp()` | 마지막 수정 |
 
 - 정렬: 클라이언트에서 `pin DESC → createdAt ASC → title` 로 해요. `orderBy` 인덱스는 필요 없어요.
-- 부서 ID와 이름: `biz` 경영기획팀 · `plan` 플래닝운영팀 · `mkt` 마케팅팀 · `care` 고객관리팀 · `partner` 파트너십전략팀
+- 부서 ID와 이름 · 담당 AI: `biz` 경영기획팀 (**도토리**) · `plan` 플래닝운영팀 (**클로드**) · `mkt` 마케팅팀 (**뮤즈**) · `care` 고객관리팀 (**도토리**) · `partner` 파트너십전략팀 (**뮤즈**)
 
 ### 2-2. `studio_decisions` — 대표실 “정해 주셔야 하는 것”
 
 경로: `studio_decisions/{decisionId}`
+
+> 대표 결정이 필요한 일은 모두 **도토리(피클)가 취합해 대표님께 보기 좋게 정리해서 알려 드려요.**
+> 뮤즈·클로드가 결정 필요 사항을 만나면 이 컬렉션에 문항을 `done: false`로 남기거나(또는 업무 `note`·`assignee`에 표시), 도토리에게 넘겨 주세요.
 
 | 필드 | 타입 | 값 | 설명 |
 |---|---|---|---|
@@ -201,7 +229,7 @@ Node/서버에서 돌린다면 `firebase-admin`으로 같은 컬렉션에 쓰면
 페이지에서 **⚙️ Firebase 연동 → 샘플 데이터 올리기** 를 누르면 아래 문서들이 들어가요.
 이미 내용이 있는 컬렉션은 건너뛰니, 운영 중인 데이터를 덮어쓸 걱정은 없어요.
 
-- `studio_tasks` 20건 (`s-biz-1` … `s-part-4`)
+- `studio_tasks` 19건 (`s-biz-1` … `s-part-4`, 계약서 중복 1건은 병합 · 각 업무에 `assignee` 포함)
 - `studio_decisions` 10건 (`s-dec-1` … `s-dec-10`)
 - `studio_highlights` 3건 (`s-hl-1` … `s-hl-3`)
 - `studio_agents` 3건 (`pickle`, `muse`, `claude`)

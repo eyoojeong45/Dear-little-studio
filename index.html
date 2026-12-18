@@ -232,6 +232,8 @@ html[data-theme="dark"] .add-btn{color:#0F1A14}
 }
 .ai-pill .who{font-weight:600; color:var(--ink)}
 .ai-pill .what{color:var(--muted); max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ai-division{margin:9px 0 0; font-size:11.5px; color:var(--ink-soft); line-height:1.55; word-break:keep-all}
+.ai-division b{color:var(--accent); font-weight:700}
 
 /* ── Tabs ─────────────────────────────────── */
 .tabs-wrap{
@@ -393,6 +395,7 @@ html[data-theme="dark"] .notice button{color:#0F1A14}
 }
 .team-title{margin:0; font-size:18px; font-weight:700; letter-spacing:-.01em}
 .team-en{margin:2px 0 0; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.team-ai{margin:6px 0 0; font-size:12px; font-weight:600; color:var(--accent); word-break:keep-all}
 .team-stat{font-size:13px; color:var(--muted); font-weight:600}
 
 .tasks{list-style:none; margin:0; padding:0}
@@ -561,7 +564,7 @@ html[data-theme="dark"] .sheet-actions .go{color:#0F1A14}
       </div>
       <button class="icon-btn" type="button" id="themeBtn" aria-label="다크/라이트 모드 바꾸기" title="다크/라이트 모드">🌙</button>
     </div>
-    <p class="hero-sub">이유정의 1인 AI 오피스 · 도토리(피클)·클로드·뮤즈가 함께 일하고 있어요</p>
+    <p class="hero-sub">이유정의 1인 AI 오피스 · 도토리(피클)·뮤즈·클로드가 부서를 나눠 일하고 있어요</p>
     <div class="hero-meta">
       <button class="live-pill" type="button" id="syncPill" title="눌러서 다시 연결"><span class="dot grey" id="syncDot"></span><span id="syncText">연결 확인 중…</span></button>
       <div class="hero-btns">
@@ -583,6 +586,7 @@ html[data-theme="dark"] .sheet-actions .go{color:#0F1A14}
       <div class="stat-box"><span class="stat-num" id="statDone">0</span><span class="stat-lbl">완료</span></div>
     </div>
     <div class="ai-pills" id="agentPills"></div>
+    <p class="ai-division"><b>도토리(피클)</b> 비서·경영기획·고객관리 &nbsp;·&nbsp; <b>뮤즈(Muse)</b> 마케팅·파트너십전략 &nbsp;·&nbsp; <b>클로드(Claude)</b> 플래닝운영<br>결정이 필요한 일은 도토리(피클)가 취합해 대표님께 보기 좋게 정리해 드려요.</p>
   </section>
 
   <div class="tabs-wrap">
@@ -700,50 +704,72 @@ const LS_TAB   = 'dear-little:tab';
 const TEAMS = [
   {
     id:'biz', name:'경영기획팀', short:'경영기획', ico:'💼', en:'Office & Finance', color:'var(--t-biz)',
-    desc:'런칭가 마감 · 계약서 · 정산·재무',
+    ai:'도토리 (피클)',
+    desc:'런칭가 마감 · 정산·재무 · 메일 확인',
+    duty:'메일 확인 · 업무 외 개인 일정 관리 · 경영기획 · 계약서 문서는 클로드(Claude)',
     room:{top:'69%', left:'66%', width:'29%', height:'27%'},
     rules:[
+      '담당 AI는 <b>도토리(피클)</b>예요. 메일 확인 · 업무 외 개인 일정 관리 · 경영기획을 맡아요.',
+      '디어리틀 계약서 작성·개정 등 문서 작업은 <b>클로드(Claude)</b>가 맡아요.',
       '모든 가격은 <b>부가세 포함</b>이에요. 할인은 기본요금에만, 여러 개면 가장 큰 하나만 적용해요.',
       '2027-01-01부터 런칭가 종료 · 정가로 전환해요.',
-      '금액은 “100,000원”, 날짜는 YYYY-MM-DD로 써요.'
+      '금액은 “100,000원”, 날짜는 YYYY-MM-DD로 써요.',
+      '대표 결정이 필요한 일은 <b>도토리(피클)</b>가 취합해 대표님께 보기 좋게 정리해 드려요.'
     ]
   },
   {
     id:'plan', name:'플래닝운영팀', short:'플래닝운영', ico:'🎈', en:'Planning & Production', color:'var(--t-plan)',
-    desc:'고객별 베뉴·스냅·헤메 · 행사 타임라인',
+    ai:'클로드 (Claude)',
+    desc:'고객별 베뉴·스냅·헤메 · 구글 시트·문서',
+    duty:'구글 시트 작성·정리 · 디어리틀 계약서 작성 등 문서 · 베뉴·스냅 플래닝',
     room:{top:'37%', left:'51%', width:'44%', height:'30%'},
     rules:[
+      '담당 AI는 <b>클로드(Claude)</b>예요. 구글 시트 작성·정리, 디어리틀 계약서 작성 등 문서를 맡아요.',
       '대표가 「고객 + 원하는 스타일」을 주면 고객관리 시트를 확인한 뒤 진행해요. 예산에 맞으면 제휴업체를 먼저 추천해요.',
       '업체 연락·예약은 대표가 직접 해요. 팀이 만든 조사는 내부 자료로 남겨요.',
-      '고객 취향 질문지는 <b>취향 체크리스트</b>, 운영 매뉴얼은 v1.1이에요.'
+      '고객 취향 질문지는 <b>취향 체크리스트</b>, 운영 매뉴얼은 v1.1이에요.',
+      '대표 결정이 필요한 일은 <b>도토리(피클)</b>가 취합해 대표님께 보기 좋게 정리해 드려요.'
     ]
   },
   {
     id:'mkt', name:'마케팅팀', short:'마케팅', ico:'🎬', en:'Brand & Content', color:'var(--t-mkt)',
+    ai:'뮤즈 (Muse)',
     desc:'인스타 캐러셀 · 릴스 · 링크',
+    duty:'인스타그램 알고리즘 확인 · 계정 관리 · 마케팅',
     room:{top:'37%', left:'5%', width:'44%', height:'30%'},
     rules:[
+      '담당 AI는 <b>뮤즈(Muse)</b>예요. 인스타그램 알고리즘 확인 · 계정 관리 · 마케팅을 맡아요.',
       '매주 월요일 오전 카드뉴스·캐러셀·릴스 중 1개 초안을 올려요.',
       '피드는 실제 고객 사진 3개 한 줄과 캐러셀·릴스 3개 한 줄을 번갈아 배치해요.',
-      '문구는 모두 “~요”로 끝내고, 썸네일 제목도 명사로 끝내지 않아요.'
+      '문구는 모두 “~요”로 끝내고, 썸네일 제목도 명사로 끝내지 않아요.',
+      '대표 결정이 필요한 일은 <b>도토리(피클)</b>가 취합해 대표님께 보기 좋게 정리해 드려요.'
     ]
   },
   {
     id:'care', name:'고객관리팀', short:'고객관리', ico:'📋', en:'Client Care', color:'var(--t-care)',
-    desc:'고객관리 시트 · 계약서 발급 · 입금 확인',
+    ai:'도토리 (피클)',
+    desc:'고객관리 시트 · 입금 확인 · 노션 확인',
+    duty:'노션 확인 후 구글 시트의 고객관리 · 입금 확인 · 계약서 문서는 클로드(Claude)',
     room:{top:'69%', left:'5%', width:'29%', height:'27%'},
     rules:[
+      '담당 AI는 <b>도토리(피클)</b>예요. 노션을 확인한 뒤 구글 시트의 고객관리를 맡아요.',
       '신규 신청은 상담 뒤 계약금 입금이 확인되면 고객관리 시트에 등록해요.',
-      '단계는 행사 날짜·장소·진행 단계·계약금·잔금·메모 정도만 봐요.'
+      '계약서 작성·발급 등 문서 작업은 <b>클로드(Claude)</b>가 맡아요.',
+      '단계는 행사 날짜·장소·진행 단계·계약금·잔금·메모 정도만 봐요.',
+      '대표 결정이 필요한 일은 <b>도토리(피클)</b>가 취합해 대표님께 보기 좋게 정리해 드려요.'
     ]
   },
   {
     id:'partner', name:'파트너십전략팀', short:'파트너십', ico:'🤝', en:'Partnership', color:'var(--t-partner)',
-    desc:'제휴 16곳 · 호텔 제안 · 지역 단체',
+    ai:'뮤즈 (Muse)',
+    desc:'제휴 16곳 · 호텔 제안 · 추천 업체 리스트업',
+    duty:'추천 업체 리스트업 · 제휴·호텔 제안 · 파트너십 전략',
     room:{top:'69%', left:'36%', width:'28%', height:'27%'},
     rules:[
+      '담당 AI는 <b>뮤즈(Muse)</b>예요. 추천 업체 리스트업과 파트너십 전략을 맡아요.',
       '제휴 확정 16곳 · 스냅 제휴는 지속 협업으로 확정됐어요.',
-      'VAT·출장비·추가금이 확인되지 않았으면 임의로 계산하지 않아요.'
+      'VAT·출장비·추가금이 확인되지 않았으면 임의로 계산하지 않아요.',
+      '대표 결정이 필요한 일은 <b>도토리(피클)</b>가 취합해 대표님께 보기 좋게 정리해 드려요.'
     ]
   }
 ];
@@ -763,26 +789,25 @@ const AGENT_STATUS = { working:'일하는 중', idle:'대기 중', done:'마무�
 const T0 = Date.UTC(2026, 11, 10, 0, 0, 0);
 const SAMPLE = {
   tasks: [
-    { id:'s-biz-1',  team:'biz',     title:'12/31 런칭가 마감 → 블로그·채널 정가 전환', ctx:'12/31 10:00', note:'런칭가는 2026-12-31 계약분까지', status:'todo',  pin:true },
-    { id:'s-biz-2',  team:'biz',     title:'표준 계약서 개정본 반영 — 환불·상품 구성·얼리스타트', ctx:'11/30 개정본', note:'금액 = 기본요금 − 할인 + 임박 + 출장비 + 기타', status:'todo', pin:true },
-    { id:'s-biz-3',  team:'biz',     title:'대표 결정 목록 회신 (대표실 10건)', ctx:'12월 · 2027-02 말', note:'', status:'todo', pin:false },
-    { id:'s-biz-4',  team:'biz',     title:'사업자 카드·정기구독 점검', ctx:'다음 결제 12/28', note:'', status:'doing', pin:false },
-    { id:'s-plan-1', team:'plan',    title:'신규 고객 베뉴·스냅 큐레이션', ctx:'1월 행사 · 큐레이션', note:'예산 맞으면 제휴업체 후보 3곳 먼저 추천', status:'doing', pin:true },
-    { id:'s-plan-2', team:'plan',    title:'이번 주 행사 타임라인 최종 점검', ctx:'토요일 현장동행', note:'전날 19:00 알림 예정', status:'todo', pin:true },
-    { id:'s-plan-3', team:'plan',    title:'스냅 후보 리스트 발송 — 제휴처 답변 대기', ctx:'1/1 예약 오픈', note:'', status:'todo', pin:false },
-    { id:'s-plan-4', team:'plan',    title:'현장동행 추가분 견적·입금 안내', ctx:'2027-03', note:'', status:'todo', pin:false },
-    { id:'s-plan-5', team:'plan',    title:'성장영상·답례품 리스트 정리', ctx:'2027-01', note:'', status:'done', pin:false },
-    { id:'s-mkt-1',  team:'mkt',     title:'인스타 런칭가 마감 캐러셀 제작', ctx:'12/21~1월', note:'', status:'doing', pin:false },
-    { id:'s-mkt-2',  team:'mkt',     title:'12월 릴스 「고객이 직접 말하는 후기」 — 후기·동의 확보', ctx:'12/14 예정', note:'', status:'todo', pin:false },
-    { id:'s-mkt-3',  team:'mkt',     title:'콘텐츠 캘린더 결재 + 링크 점검', ctx:'12/21~1월', note:'런칭가 마감 캐러셀 포함', status:'todo', pin:false },
-    { id:'s-mkt-4',  team:'mkt',     title:'승인 완료 카드뉴스 2건 업로드 대기', ctx:'승인 완료', note:'', status:'done', pin:false },
-    { id:'s-care-1', team:'care',    title:'표준 계약서 템플릿 갱신 (드라이브)', ctx:'계약서 템플릿', note:'', status:'todo', pin:false },
-    { id:'s-care-2', team:'care',    title:'신규 계약금 입금 확인 → 고객관리 시트 등록', ctx:'입금 확인 후', note:'', status:'todo', pin:false },
-    { id:'s-care-3', team:'care',    title:'기존 고객 유입 경로 칸 채우기', ctx:'유입 경로 열', note:'', status:'todo', pin:false },
-    { id:'s-part-1', team:'partner', title:'호텔 3곳 회신 확인 전화', ctx:'11/22~11/26 발송', note:'회신 없는 곳부터 순서대로', status:'todo', pin:true },
-    { id:'s-part-2', team:'partner', title:'지역 단체 응원 혜택 10% 확인 전화', ctx:'혜택 보류', note:'', status:'todo', pin:false },
-    { id:'s-part-3', team:'partner', title:'가격·혜택 미확인 제휴처 8곳 확인', ctx:'VAT·출장비 확인', note:'', status:'todo', pin:false },
-    { id:'s-part-4', team:'partner', title:'신규 호텔 제안서 작성 & 제휴 할인 정리', ctx:'제안서 미작성', note:'', status:'todo', pin:false }
+    { id:'s-biz-1',  team:'biz',     title:'12/31 런칭가 마감 → 블로그·채널 정가 전환', ctx:'12/31 10:00', note:'런칭가는 2026-12-31 계약분까지', status:'todo',  pin:true,  assignee:'도토리' },
+    { id:'s-biz-2',  team:'biz',     title:'표준 계약서 개정본 반영 — 환불·상품 구성·얼리스타트 (드라이브 템플릿 갱신)', ctx:'11/30 개정본', note:'금액 = 기본요금 − 할인 + 임박 + 출장비 + 기타', status:'todo', pin:true, assignee:'클로드' },
+    { id:'s-biz-3',  team:'biz',     title:'대표 결정 목록 회신 (대표실 10건)', ctx:'12월 · 2027-02 말', note:'', status:'todo', pin:false, assignee:'대표' },
+    { id:'s-biz-4',  team:'biz',     title:'사업자 카드·정기구독 점검', ctx:'다음 결제 12/28', note:'', status:'doing', pin:false, assignee:'대표' },
+    { id:'s-plan-1', team:'plan',    title:'신규 고객 베뉴·스냅 큐레이션', ctx:'1월 행사 · 큐레이션', note:'예산 맞으면 제휴업체 후보 3곳 먼저 추천', status:'doing', pin:true, assignee:'클로드' },
+    { id:'s-plan-2', team:'plan',    title:'이번 주 행사 타임라인 최종 점검', ctx:'토요일 현장동행', note:'전날 19:00 알림 예정', status:'todo', pin:true, assignee:'클로드' },
+    { id:'s-plan-3', team:'plan',    title:'스냅 후보 리스트 발송 — 제휴처 답변 대기', ctx:'1/1 예약 오픈', note:'', status:'todo', pin:false, assignee:'클로드' },
+    { id:'s-plan-4', team:'plan',    title:'현장동행 추가분 견적·입금 안내', ctx:'2027-03', note:'', status:'todo', pin:false, assignee:'클로드' },
+    { id:'s-plan-5', team:'plan',    title:'성장영상·답례품 리스트 정리', ctx:'2027-01', note:'', status:'done', pin:false, assignee:'클로드' },
+    { id:'s-mkt-1',  team:'mkt',     title:'인스타 런칭가 마감 캐러셀 제작', ctx:'12/21~1월', note:'', status:'doing', pin:false, assignee:'뮤즈' },
+    { id:'s-mkt-2',  team:'mkt',     title:'12월 릴스 「고객이 직접 말하는 후기」 — 후기·동의 확보', ctx:'12/14 예정', note:'', status:'todo', pin:false, assignee:'뮤즈' },
+    { id:'s-mkt-3',  team:'mkt',     title:'콘텐츠 캘린더 결재 + 링크 점검', ctx:'12/21~1월', note:'런칭가 마감 캐러셀 포함', status:'todo', pin:false, assignee:'뮤즈' },
+    { id:'s-mkt-4',  team:'mkt',     title:'승인 완료 카드뉴스 2건 업로드 대기', ctx:'승인 완료', note:'', status:'done', pin:false, assignee:'뮤즈' },
+    { id:'s-care-2', team:'care',    title:'신규 계약금 입금 확인 → 고객관리 시트 등록', ctx:'입금 확인 후', note:'', status:'todo', pin:false, assignee:'도토리' },
+    { id:'s-care-3', team:'care',    title:'기존 고객 유입 경로 칸 채우기', ctx:'유입 경로 열', note:'', status:'todo', pin:false, assignee:'도토리' },
+    { id:'s-part-1', team:'partner', title:'호텔 3곳 회신 확인 전화', ctx:'11/22~11/26 발송', note:'회신 없는 곳부터 순서대로', status:'todo', pin:true, assignee:'대표' },
+    { id:'s-part-2', team:'partner', title:'지역 단체 응원 혜택 10% 확인 전화', ctx:'혜택 보류', note:'', status:'todo', pin:false, assignee:'대표' },
+    { id:'s-part-3', team:'partner', title:'가격·혜택 미확인 제휴처 8곳 확인', ctx:'VAT·출장비 확인', note:'', status:'todo', pin:false, assignee:'뮤즈' },
+    { id:'s-part-4', team:'partner', title:'신규 호텔 제안서 작성 & 제휴 할인 정리', ctx:'제안서 미작성', note:'', status:'todo', pin:false, assignee:'뮤즈' }
   ],
   decisions: [
     { id:'s-dec-1',  txt:'12월 런칭가 마감 계약 목표 (건수 + 총액)', done:false, order:1 },
@@ -1187,7 +1212,7 @@ async function seedFirestore(force){
   const { m, db } = fbs;
   const s = sampleData();
   const plan = [
-    { coll:'studio_tasks',      rows:s.tasks.map((t,i)=>({ id:t.id, data:{ team:t.team, title:t.title, ctx:t.ctx, note:t.note, status:t.status, pin:t.pin, assignee:'', createdAt: T0 + i*60000 } })) },
+    { coll:'studio_tasks',      rows:s.tasks.map((t,i)=>({ id:t.id, data:{ team:t.team, title:t.title, ctx:t.ctx, note:t.note, status:t.status, pin:t.pin, assignee:t.assignee || '', createdAt: T0 + i*60000 } })) },
     { coll:'studio_decisions',  rows:s.decisions.map((d,i)=>({ id:d.id, data:{ txt:d.txt, done:false, order:d.order, createdAt: T0 + i*60000 } })) },
     { coll:'studio_highlights', rows:s.highlights.map(h=>({ id:h.id, data:{ ico:h.ico, title:h.title, sub:h.sub, badge:h.badge, cls:h.cls, order:h.order } })) },
     { coll:'studio_agents',     rows:s.agents.map(a=>({ id:a.id, data:{ status:a.status, currentTask:a.currentTask } })) }
@@ -1329,13 +1354,13 @@ function renderOverview(){
 
   let scHtml = '<button class="sc-btn" data-goto="ceo">'
     + '<div class="sc-left"><div class="sc-ico">👑</div>'
-    + '<div style="min-width:0"><p class="sc-name">대표실</p><p class="sc-desc">대표 이유정 · 비서 도토리(피클) · 결정 대기 ' + dec.open + '건</p></div></div>'
+    + '<div style="min-width:0"><p class="sc-name">대표실</p><p class="sc-desc">대표 이유정 · 비서 도토리(피클)가 결정 필요 사항을 취합해 정리 · 결정 대기 ' + dec.open + '건</p></div></div>'
     + '<span class="sc-right">' + dec.open + '건 ›</span></button>';
 
   scHtml += TEAMS.map(t=>
       '<button class="sc-btn" data-goto="' + t.id + '">'
       + '<div class="sc-left"><div class="sc-ico">' + t.ico + '</div>'
-      + '<div style="min-width:0"><p class="sc-name">' + esc(t.name) + '</p><p class="sc-desc">' + esc(t.desc) + '</p></div></div>'
+      + '<div style="min-width:0"><p class="sc-name">' + esc(t.name) + ' <span class="t-who">' + esc(t.ai) + '</span></p><p class="sc-desc">' + esc(t.desc) + '</p></div></div>'
       + '<span class="sc-right">' + openCount(t.id) + '건 ›</span></button>'
     ).join('');
 
@@ -1363,7 +1388,8 @@ function renderCEO(){
   const pct = dec.total ? Math.round(dec.done / dec.total * 100) : 0;
   return '<div class="detail"><article class="team-card">'
     + '<header class="team-head"><div><h2 class="team-title">👑 대표실 · 정해 주셔야 하는 것</h2>'
-    + '<p class="team-en">CEO OFFICE · DECISIONS</p></div>'
+    + '<p class="team-en">CEO OFFICE · DECISIONS</p>'
+    + '<p class="team-ai">결정이 필요한 일은 도토리(피클)가 취합해 대표님께 보기 좋게 정리해 드려요.</p></div>'
     + '<span class="team-stat">' + dec.done + ' / ' + dec.total + '</span></header>'
     + '<div class="decide-prog"><span>진행률 ' + pct + '%</span><span class="bar"><i style="width:' + pct + '%"></i></span></div>'
     + '<ul class="decide-list">' + items + '</ul>'
@@ -1408,7 +1434,8 @@ function renderTeam(team){
   return emptyNotice()
     + '<div class="detail"><article class="team-card" style="--team:' + team.color + '">'
     + '<header class="team-head"><div><h2 class="team-title">' + team.ico + ' ' + esc(team.name) + '</h2>'
-    + '<p class="team-en">' + esc(team.en) + '</p></div>'
+    + '<p class="team-en">' + esc(team.en) + '</p>'
+    + '<p class="team-ai">담당 AI · ' + esc(team.ai) + (team.duty ? ' — ' + esc(team.duty) : '') + '</p></div>'
     + '<span class="team-stat">남은 ' + open + (done ? ' · 완료 ' + done : '') + '</span></header>'
     + (mine.length ? '<ul class="tasks">' + mine.map(taskRow).join('') + '</ul>' : '<p style="color:var(--muted);font-size:13px;padding:16px 0">등록된 업무가 없어요.</p>')
     + rulesHtml + '</article></div>';
