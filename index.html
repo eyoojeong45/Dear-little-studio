@@ -821,7 +821,9 @@ const state = {
 let fbs = null;          // { app, appMod, db, m }
 let unsubs = [];
 let connectToken = 0;
+let connectTimer = null;
 const LIVE_COLLECTIONS = ['studio_tasks', 'studio_decisions', 'studio_highlights', 'studio_agents'];
+const CONNECT_TIMEOUT_MS = 9000;
 
 /* ── 작은 도구들 ──────────────────────────── */
 function readJSON(key){
@@ -943,6 +945,10 @@ function detachListeners(){
   unsubs = [];
 }
 
+function clearConnectTimer(){
+  if(connectTimer){ clearTimeout(connectTimer); connectTimer = null; }
+}
+
 function dropApp(){
   if(fbs && fbs.appMod && fbs.app){
     try{ fbs.appMod.deleteApp(fbs.app); }catch(e){}
@@ -951,16 +957,23 @@ function dropApp(){
 }
 
 function goLocalFallback(err){
+  clearConnectTimer();
   connectToken++;
   detachListeners();
   state.mode = 'local';
   state.liveSet = new Set();
-  if(err) state.syncError = friendlySyncError(err);
+  if(err){
+    state.syncError = friendlySyncError(err);
+    if(document.getElementById('fbSheet').classList.contains('is-open')){
+      setFbStatus('연결 대기 중 · ' + state.syncError, 'err');
+    }
+  }
   loadLocal();
   render();
 }
 
 async function connectFirebase(cfg){
+  clearConnectTimer();
   const token = ++connectToken;
   detachListeners();
   dropApp();
@@ -984,6 +997,12 @@ async function connectFirebase(cfg){
   }
   fbs = { app, appMod, m, db: m.getFirestore(app) };
   attachListeners(token);
+  connectTimer = setTimeout(()=>{
+    if(token !== connectToken) return;
+    if(state.mode === 'connecting'){
+      goLocalFallback({ message:'Firestore 응답이 없어요 — 데이터베이스가 아직 준비되지 않았거나 네트워크가 느려요' });
+    }
+  }, CONNECT_TIMEOUT_MS);
 }
 
 function onListenError(where, err){
@@ -995,11 +1014,14 @@ function onListenError(where, err){
 function markLive(coll, token){
   if(token !== connectToken) return;
   state.liveSet.add(coll);
-  if(state.liveSet.size >= LIVE_COLLECTIONS.length && state.mode !== 'firebase'){
-    state.mode = 'firebase';
-    state.syncError = '';
-    if(document.getElementById('fbSheet').classList.contains('is-open')){
-      setFbStatus('Firestore 실시간 연결됨', 'ok');
+  if(state.liveSet.size >= LIVE_COLLECTIONS.length){
+    clearConnectTimer();
+    if(state.mode !== 'firebase'){
+      state.mode = 'firebase';
+      state.syncError = '';
+      if(document.getElementById('fbSheet').classList.contains('is-open')){
+        setFbStatus('Firestore 실시간 연결됨', 'ok');
+      }
     }
   }
 }
@@ -1060,6 +1082,7 @@ async function resetToEmbeddedConfig(){
 }
 
 function useLocalOnly(){
+  clearConnectTimer();
   connectToken++;
   detachListeners();
   dropApp();
